@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Topic Defensibility Check</title>
+<style>
+  :root{
+    --navy:#0E2841;
+    --teal:#156082;
+    --white:#FFFFFF;
+    --card:#F3F6F7;
+    --muted:#5A6B78;
+    --border:#DCE4E8;
+    --navy-tint:#E7ECF0;
+    --page-bg:#EDF2F4;
+  }
+  *{box-sizing:border-box;}
+  html{background:var(--page-bg);}
+  body{
+    margin:0; padding:0;
+    font-family:'Calibri','Segoe UI',system-ui,-apple-system,sans-serif;
+    background:var(--page-bg); color:var(--navy);
+    line-height:1.5;
+  }
+  .wrap{
+    max-width:760px; margin:0 auto; padding:2.25rem 1.75rem 3.5rem;
+    background:var(--white); border:1px solid var(--border);
+  }
+  @media (min-width:820px){
+    .wrap{margin:2rem auto 3rem; border-radius:18px;}
+  }
+  header.top{margin-bottom:1.5rem;}
+  .eyebrow{font-size:.8rem; font-weight:700; color:var(--teal); letter-spacing:.12em; text-transform:uppercase;}
+  h1{font-size:1.7rem; font-weight:700; margin:.35rem 0 .25rem; color:var(--navy);}
+  .sub{color:var(--muted); font-size:1rem; margin:0 0 1.5rem;}
+
+  nav.steps{display:flex; gap:.4rem; margin-bottom:2rem; flex-wrap:wrap;}
+  nav.steps button{
+    flex:1; min-width:70px; border:none; cursor:pointer;
+    background:var(--card); color:var(--muted); font-weight:700;
+    padding:.6rem .3rem; border-radius:8px; font-size:.85rem;
+    font-family:inherit; transition:background .15s,color .15s;
+  }
+  nav.steps button.active{background:var(--teal); color:var(--white);}
+  nav.steps button.done::after{content:" \2713"; }
+
+  section.panel{display:none;}
+  section.panel.active{display:block;}
+
+  h2.section-title{font-size:1.3rem; font-weight:700; margin:0 0 .3rem;}
+  p.section-intro{color:var(--muted); font-size:.95rem; margin:0 0 1.25rem;}
+
+  .note{
+    background:var(--card); border-radius:10px; padding:.9rem 1.1rem;
+    font-size:.88rem; color:var(--navy); margin:0 0 1.25rem;
+  }
+  .note b{color:var(--teal);}
+  .cite{font-size:.78rem; color:var(--muted); font-style:italic; margin-top:.35rem;}
+
+  label.field-label{display:block; font-weight:700; font-size:.9rem; margin:0 0 .4rem;}
+  textarea, input[type=text]{
+    width:100%; font-family:inherit; font-size:1rem; color:var(--navy);
+    border:1px solid var(--border); border-radius:8px; padding:.7rem .8rem;
+    resize:vertical; background:var(--white);
+  }
+  textarea:focus, input:focus{outline:2px solid var(--teal); outline-offset:1px;}
+
+  .chip-row{display:flex; flex-wrap:wrap; gap:.5rem; margin:.6rem 0 1.4rem;}
+  .chip{
+    background:var(--card); border-radius:20px; padding:.4rem .85rem;
+    font-size:.82rem; color:var(--navy);
+  }
+
+  .check-row{display:flex; align-items:flex-start; gap:.6rem; padding:.55rem 0; border-bottom:1px solid var(--border);}
+  .check-row:last-child{border-bottom:none;}
+  .check-row input{margin-top:.25rem; width:18px; height:18px; accent-color:var(--teal); flex-shrink:0;}
+  .check-row .txt{font-size:.92rem;}
+  .check-row .txt b{display:block; font-size:.95rem; margin-bottom:.1rem;}
+
+  .type-card, .strategy-card{
+    border:1px solid var(--border); border-radius:10px; padding:.9rem 1rem;
+    margin-bottom:.6rem; cursor:pointer; transition:border-color .15s, background .15s;
+  }
+  .type-card:hover, .strategy-card:hover{border-color:var(--teal);}
+  .type-card.selected, .strategy-card.selected{border-color:var(--teal); border-width:2px; background:var(--navy-tint);}
+  .type-card h3, .strategy-card h3{margin:0 0 .3rem; font-size:1.02rem; font-weight:700; color:var(--navy);}
+  .type-card .wording{font-size:.85rem; color:var(--muted); margin:0 0 .25rem;}
+  .type-card .want{font-size:.85rem; color:var(--navy); margin:0 0 .25rem;}
+  .type-card .caution{font-size:.8rem; color:var(--teal); margin:0; display:none;}
+  .type-card.selected .caution{display:block;}
+
+  .decision-rule{
+    background:var(--navy); color:var(--white); border-radius:10px;
+    padding:1rem 1.1rem; font-size:.92rem; margin-top:1rem;
+  }
+  .decision-rule b{color:#7FB8CE;}
+
+  .verdict-box{
+    border-radius:10px; padding:1rem 1.1rem; margin:1.25rem 0; font-size:.95rem;
+    background:var(--card); border:1px solid var(--border);
+  }
+  .verdict-box .count{font-size:2.2rem; font-weight:700; color:var(--teal); line-height:1;}
+  .verdict-box .label{font-weight:700; margin-top:.3rem;}
+  .verdict-box.workable{background:#E1F0F4; border-color:var(--teal);}
+  .verdict-box.revise{background:var(--card); border-color:var(--muted);}
+  .verdict-box.restart{background:var(--navy); border-color:var(--navy);}
+  .verdict-box.restart, .verdict-box.restart .count, .verdict-box.restart .label{color:var(--white);}
+
+  .strategy-finding{
+    background:var(--card); border-radius:10px; padding:.9rem 1.1rem; font-size:.9rem; margin-top:1rem;
+  }
+  .mature-warning{display:none; margin-top:.7rem; font-size:.85rem; color:var(--teal); font-weight:700;}
+  .strategy-card.selected.mature .mature-warning{display:block;}
+
+  .nav-buttons{display:flex; justify-content:space-between; margin-top:2rem;}
+  button.nav-btn{
+    font-family:inherit; font-weight:700; font-size:.92rem; padding:.65rem 1.4rem;
+    border-radius:8px; cursor:pointer; border:1px solid var(--teal);
+  }
+  button.nav-btn.next{background:var(--teal); color:var(--white);}
+  button.nav-btn.prev{background:var(--white); color:var(--teal);}
+  button.nav-btn:disabled{opacity:.4; cursor:not-allowed;}
+
+  .summary-card{
+    background:var(--navy); color:var(--white); border-radius:14px; padding:1.5rem;
+    margin-bottom:1.5rem;
+  }
+  .summary-card h2{color:var(--white); font-size:1.3rem; margin:0 0 .8rem;}
+  .summary-row{display:flex; justify-content:space-between; padding:.55rem 0; border-bottom:1px solid rgba(255,255,255,.15); font-size:.92rem;}
+  .summary-row:last-of-type{border-bottom:none;}
+  .summary-row .k{color:#9FB3C0;}
+  .summary-row .v{font-weight:700; text-align:right; max-width:60%;}
+  .final-verdict{margin-top:1.1rem; padding-top:1rem; border-top:1px solid rgba(255,255,255,.25); font-size:1.05rem; font-weight:700; color:#7FD8B8;}
+  .final-verdict.not-ready{color:#FFD27F;}
+
+  footer.source{margin-top:2.5rem; font-size:.75rem; color:var(--muted); border-top:1px solid var(--border); padding-top:1rem;}
+
+  @media print{
+    nav.steps, .nav-buttons{display:none !important;}
+    section.panel{display:block !important; page-break-after:always;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="top">
+  <div class="eyebrow">Topic Selection Worksheet</div>
+  <h1>Test your topic live</h1>
+  <p class="sub">From "Eureka Moment" to Defensible Research Question. Nothing you type here is saved or sent anywhere; it stays in this browser tab.</p>
+</header>
+
+<nav class="steps">
+  <button data-step="0" class="active">0. Sources</button>
+  <button data-step="1">A. Classify</button>
+  <button data-step="2">B. Stress-test</button>
+  <button data-step="3">C. Strategy</button>
+  <button data-step="4">Verdict</button>
+</nav>
+
+<section class="panel active" id="panel-0">
+  <h2 class="section-title">Part 0: Where do topics come from?</h2>
+  <p class="section-intro">Most guidance on topic selection begins after you already have a draft idea. This section comes first, because topics have to come from somewhere, and naming your sources and motivations now makes Parts A&ndash;C easier and more honest.</p>
+
+  <label class="field-label">Where did this topic actually come from?</label>
+  <div class="chip-row">
+    <span class="chip">Gaps/limitations sections of literature</span>
+    <span class="chip">Conference or viva questions</span>
+    <span class="chip">Group brainstorming (4&ndash;6 people)</span>
+    <span class="chip">Mind-mapping a subject area</span>
+    <span class="chip">Funding agency priority areas</span>
+  </div>
+  <textarea id="q0-source" rows="2" placeholder="Name the actual source, in your own words"></textarea>
+
+  <label class="field-label" style="margin-top:1.4rem;">What is your real motivation? (select all that genuinely apply)</label>
+  <div class="check-row"><input type="checkbox" id="m1"><label for="m1" class="txt"><b>Career advancement</b> The topic builds a marketable skill set or publication record.</label></div>
+  <div class="check-row"><input type="checkbox" id="m2"><label for="m2" class="txt"><b>Impact on society</b> The topic addresses a problem you consider important.</label></div>
+  <div class="check-row"><input type="checkbox" id="m3"><label for="m3" class="txt"><b>Scientific / intellectual value</b> The topic interests you for its own sake.</label></div>
+
+  <div class="note" style="margin-top:1.2rem;">
+    <b>Caution:</b> researchers most often report curiosity as their motivation, but studied behaviour more often shows researchers avoiding competitive or crowded areas and staying close to topics they already know. Your stated reason and your actual pattern of choices may not always match; write down both.
+    <div class="cite">Xiang, Romero &amp; Teplitskiy (2025)</div>
+  </div>
+
+  <div class="nav-buttons">
+    <button class="nav-btn prev" disabled>Back</button>
+    <button class="nav-btn next" data-goto="1">Continue to Part A</button>
+  </div>
+</section>
+
+<section class="panel" id="panel-1">
+  <h2 class="section-title">Part A: The Anchor Classifier</h2>
+  <p class="section-intro">Before anything else, classify what TYPE of question your topic is asking. Read your draft topic aloud and match it against the six types below.</p>
+
+  <label class="field-label">Write your draft topic or question:</label>
+  <textarea id="q1-topic" rows="2" placeholder="e.g. What factors influence employee burnout in remote teams?"></textarea>
+
+  <div id="type-cards" style="margin-top:1.2rem;"></div>
+
+  <div class="decision-rule">
+    <b>Decision rule:</b> Am I trying to DESCRIBE, EXPLORE, EXPLAIN, EVALUATE, PREDICT, or COMPARE? If you cannot answer in one word, your topic is still an interest area, not yet a research question; narrow it before moving to Part B.
+  </div>
+
+  <div class="nav-buttons">
+    <button class="nav-btn prev" data-goto="0">Back</button>
+    <button class="nav-btn next" data-goto="2">Continue to Part B</button>
+  </div>
+</section>
+
+<section class="panel" id="panel-2">
+  <h2 class="section-title">Part B: The Alignment Audit</h2>
+  <p class="section-intro">A topic survives only if every downstream decision it implies is actually workable. Check a box only if it is a genuine red flag for your topic.</p>
+
+  <div id="flag-list"></div>
+
+  <div class="verdict-box" id="verdict-b">
+    <div class="count" id="flag-count">0</div>
+    <div class="label" id="flag-label">0&ndash;1 red flags: topic is workable, proceed to instrument design.</div>
+  </div>
+
+  <div class="nav-buttons">
+    <button class="nav-btn prev" data-goto="1">Back</button>
+    <button class="nav-btn next" data-goto="3">Continue to Part C</button>
+  </div>
+</section>
+
+<section class="panel" id="panel-3">
+  <h2 class="section-title">Part C: Topic Strategy Check</h2>
+  <p class="section-intro">Beyond naming your question type, name your topic STRATEGY: the position your topic occupies relative to the wider research landscape.</p>
+
+  <div id="strategy-cards"></div>
+
+  <div class="strategy-finding">
+    Continuing only a <b>Mature</b> strategy (staying exclusively within already-established topics) correlates with weaker productivity and citation outcomes, while the other four strategies correlate with stronger outcomes.
+    <div class="cite">Zeng et al. (2019) &amp; Huang et al. (2022), as reported in Xiang, Romero &amp; Teplitskiy (2025)</div>
+  </div>
+
+  <div class="nav-buttons">
+    <button class="nav-btn prev" data-goto="2">Back</button>
+    <button class="nav-btn next" data-goto="4">See your verdict</button>
+  </div>
+</section>
+
+<section class="panel" id="panel-4">
+  <h2 class="section-title">Your defensibility verdict</h2>
+  <p class="section-intro">Defensible = Part A + Part B + Part C. Not a feeling.</p>
+
+  <div class="summary-card">
+    <h2>Summary</h2>
+    <div class="summary-row"><span class="k">Draft topic</span><span class="v" id="sum-topic">Not entered</span></div>
+    <div class="summary-row"><span class="k">Part A: question type</span><span class="v" id="sum-type">Not selected</span></div>
+    <div class="summary-row"><span class="k">Part B: red flags</span><span class="v" id="sum-flags">0</span></div>
+    <div class="summary-row"><span class="k">Part C: strategy</span><span class="v" id="sum-strategy">Not selected</span></div>
+    <div class="final-verdict" id="final-verdict">Complete Parts A&ndash;C to see your verdict.</div>
+  </div>
+
+  <div class="nav-buttons">
+    <button class="nav-btn prev" data-goto="3">Back</button>
+    <button class="nav-btn next" onclick="window.print()">Save / print this verdict</button>
+  </div>
+</section>
+
+<footer class="source">
+  Adapted from the Researcher's Decision Pattern Matrix (Step 1: Anchor; Step 7: Master Alignment Audit). Sources: Creswell &amp; Creswell (2018); Saunders, Lewis &amp; Thornhill (2019); Morgan (2014); Adhikari (2020); Islam (2024); Xiang, Romero &amp; Teplitskiy (2025); Zuckerman (1978).
+</footer>
+
+</div>
+
+<script>
+const TYPES = [
+  {name:"Descriptive", wording:"How prevalent is X? What is the current state of Y?", want:"Describe frequencies, distributions, or characteristics.", caution:"Caution: you have no prior data and are exploring unknown territory. Consider Exploratory first."},
+  {name:"Exploratory", wording:"What is happening here? What factors influence X?", want:"Discover themes, generate theory, understand a poorly understood phenomenon.", caution:"Caution: you already have clear hypotheses, which signal Explanatory, not Exploratory."},
+  {name:"Explanatory / Causal", wording:"Does X cause Y? What is the effect of X on Y?", want:"Test causal relationships or theoretical predictions.", caution:"Caution: you cannot control conditions, so an experiment may not be feasible."},
+  {name:"Evaluative", wording:"How effective is programme X? Does Y achieve its goals?", want:"Judge the worth, effectiveness, or impact of a programme or intervention.", caution:"Caution: using one method only risks missing scale or depth; mixed methods are advised."},
+  {name:"Predictive", wording:"Can X predict Y? What variables forecast outcome Z?", want:"Identify variables that forecast future outcomes.", caution:"Caution: small samples (under 100) make predictive models unreliable."},
+  {name:"Comparative", wording:"How does X differ from Y? Is there a difference between Group A and B?", want:"Compare groups, time points, or cases on specific variables.", caution:"Caution: comparing subjective experiences? Add a qualitative strand to explain why."}
+];
+
+const FLAGS = [
+  {name:"Research question type", detail:"Spans multiple types with no clear primary; narrow it down first."},
+  {name:"Likely paradigm", detail:"Chosen paradigm (qualitative / quantitative / mixed) doesn't match the question type identified in Part A."},
+  {name:"Data / population access", detail:"You do not yet have realistic access to participants, records, or a sampling frame. Verify access before committing, not after."},
+  {name:"Timeframe fit", detail:"The scope requires more time than your programme allows (e.g. longitudinal design in a 1-year Master's)."},
+  {name:"Supervisor / departmental fit", detail:"No one available can adequately supervise the chosen paradigm or method."},
+  {name:"Existing instruments available", detail:"No validated instrument exists and there is no time budgeted to develop and pilot one."},
+  {name:"Ethical sensitivity", detail:"Topic involves vulnerable populations or sensitive data with no ethics pathway identified yet."},
+  {name:"Realistic sample size", detail:"Target n is inconsistent with the timeframe, access, or paradigm."},
+  {name:"Interest (sustained motivation)", detail:"You do not expect this topic to sustain your interest for the full project duration (typically 2+ years for a thesis or dissertation)."},
+  {name:"Disciplinary fit", detail:"The topic sits outside your discipline's core scope with no clear interdisciplinary justification, or your programme cannot formally support it."},
+  {name:"Topic saturation", detail:"The topic is heavily over-researched with no distinct angle or gap identified; risks redundant findings."},
+  {name:"Competitive crowding", detail:"The topic sits in a highly competitive, fast-moving field where establishing a distinct contribution as an early-career researcher is unrealistic."}
+];
+
+const STRATEGIES = [
+  {name:"Mature", desc:"Studying topics with a large body of prior scholarship.", mature:true},
+  {name:"Popular", desc:"Working within currently high-attention topics."},
+  {name:"Diverse", desc:"Studying a wide range of different topics in a short period."},
+  {name:"Emerging", desc:"Studying recently introduced topics."},
+  {name:"Combinatorial", desc:"Incorporating novel topic combinations in the same project."}
+];
+
+let state = { type:null, flags:new Set(), strategy:null };
+
+function buildTypeCards(){
+  const el = document.getElementById('type-cards');
+  el.innerHTML = TYPES.map((t,i)=>`
+    <div class="type-card" data-idx="${i}">
+      <h3>${t.name}</h3>
+      <p class="wording">${t.wording}</p>
+      <p class="want"><b>You want to:</b> ${t.want}</p>
+      <p class="caution">${t.caution}</p>
+    </div>`).join('');
+  el.querySelectorAll('.type-card').forEach(card=>{
+    card.addEventListener('click', ()=>{
+      el.querySelectorAll('.type-card').forEach(c=>c.classList.remove('selected'));
+      card.classList.add('selected');
+      state.type = TYPES[card.dataset.idx].name;
+      updateSummary();
+    });
+  });
+}
+
+function buildFlagList(){
+  const el = document.getElementById('flag-list');
+  el.innerHTML = FLAGS.map((f,i)=>`
+    <div class="check-row">
+      <input type="checkbox" id="flag-${i}" data-idx="${i}">
+      <label for="flag-${i}" class="txt"><b>${f.name}</b>${f.detail}</label>
+    </div>`).join('');
+  el.querySelectorAll('input[type=checkbox]').forEach(cb=>{
+    cb.addEventListener('change', ()=>{
+      const idx = cb.dataset.idx;
+      if(cb.checked) state.flags.add(idx); else state.flags.delete(idx);
+      updateVerdictB();
+      updateSummary();
+    });
+  });
+}
+
+function buildStrategyCards(){
+  const el = document.getElementById('strategy-cards');
+  el.innerHTML = STRATEGIES.map((s,i)=>`
+    <div class="strategy-card ${s.mature?'mature':''}" data-idx="${i}">
+      <h3>${s.name}</h3>
+      <p class="wording">${s.desc}</p>
+      <p class="mature-warning">If Mature, ask whether you have a specific reason (such as filling a genuine remaining gap) rather than simply defaulting to what is most familiar.</p>
+    </div>`).join('');
+  el.querySelectorAll('.strategy-card').forEach(card=>{
+    card.addEventListener('click', ()=>{
+      el.querySelectorAll('.strategy-card').forEach(c=>c.classList.remove('selected'));
+      card.classList.add('selected');
+      state.strategy = STRATEGIES[card.dataset.idx].name;
+      updateSummary();
+    });
+  });
+}
+
+function updateVerdictB(){
+  const count = state.flags.size;
+  const box = document.getElementById('verdict-b');
+  const countEl = document.getElementById('flag-count');
+  const labelEl = document.getElementById('flag-label');
+  countEl.textContent = count;
+  box.classList.remove('workable','revise','restart');
+  if(count <= 1){
+    box.classList.add('workable');
+    labelEl.textContent = "0–1 red flags: topic is workable, proceed to instrument design.";
+  } else if(count <= 3){
+    box.classList.add('revise');
+    labelEl.textContent = "2–3 red flags: topic needs targeted revision on the flagged rows before proceeding.";
+  } else {
+    box.classList.add('restart');
+    labelEl.textContent = "4+ red flags: return to Part A, the topic is not yet a researchable question.";
+  }
+}
+
+function updateSummary(){
+  document.getElementById('sum-topic').textContent = document.getElementById('q1-topic').value.trim() || "Not entered";
+  document.getElementById('sum-type').textContent = state.type || "Not selected";
+  document.getElementById('sum-flags').textContent = state.flags.size;
+  document.getElementById('sum-strategy').textContent = state.strategy || "Not selected";
+
+  const fv = document.getElementById('final-verdict');
+  if(!state.type || !state.strategy){
+    fv.textContent = "Complete Parts A–C to see your verdict.";
+    fv.classList.remove('not-ready');
+    return;
+  }
+  const count = state.flags.size;
+  if(count <= 1){
+    fv.textContent = "Defensible: workable across A, B, and C. Proceed to instrument design.";
+    fv.classList.remove('not-ready');
+  } else if(count <= 3){
+    fv.textContent = "Not yet: revise the flagged rows in Part B before proceeding.";
+    fv.classList.add('not-ready');
+  } else {
+    fv.textContent = "Not yet: return to Part A, this topic is not yet a researchable question.";
+    fv.classList.add('not-ready');
+  }
+}
+
+document.getElementById('q1-topic').addEventListener('input', updateSummary);
+
+function goToStep(n){
+  document.querySelectorAll('section.panel').forEach(p=>p.classList.remove('active'));
+  document.getElementById('panel-'+n).classList.add('active');
+  document.querySelectorAll('nav.steps button').forEach(b=>{
+    b.classList.toggle('active', b.dataset.step === String(n));
+  });
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+document.querySelectorAll('nav.steps button').forEach(b=>{
+  b.addEventListener('click', ()=>goToStep(b.dataset.step));
+});
+document.querySelectorAll('[data-goto]').forEach(b=>{
+  b.addEventListener('click', ()=>goToStep(b.dataset.goto));
+});
+
+buildTypeCards();
+buildFlagList();
+buildStrategyCards();
+updateVerdictB();
+updateSummary();
+</script>
+</body>
+</html>
