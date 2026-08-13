@@ -57,6 +57,9 @@
   }
   .note b{color:var(--teal);}
   .cite{font-size:.78rem; color:var(--muted); font-style:italic; margin-top:.35rem;}
+  .example-row{padding:.4rem 0;}
+  .example-row + .example-row{border-top:1px solid var(--border); margin-top:.5rem; padding-top:.7rem;}
+  .example-row div{margin:.1rem 0;}
 
   label.field-label{display:block; font-weight:700; font-size:.9rem; margin:0 0 .4rem;}
   textarea, input[type=text]{
@@ -77,6 +80,22 @@
   .check-row input{margin-top:.25rem; width:18px; height:18px; accent-color:var(--teal); flex-shrink:0;}
   .check-row .txt{font-size:.92rem;}
   .check-row .txt b{display:block; font-size:.95rem; margin-bottom:.1rem;}
+  .check-row .txt .plain{display:block; font-size:.85rem; font-style:italic; color:var(--teal); margin-top:.25rem;}
+
+  .dim-row{padding:.75rem 0; border-bottom:1px solid var(--border);}
+  .dim-row:last-child{border-bottom:none;}
+  .dim-row .dim-name{font-weight:700; font-size:.95rem; color:var(--navy); margin-bottom:.15rem;}
+  .dim-row .dim-detail{font-size:.85rem; color:var(--muted); margin-bottom:.55rem;}
+  .ask-row{
+    display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:.6rem;
+    background:var(--card); border-radius:8px; padding:.6rem .8rem;
+  }
+  .ask-row .ask-q{font-size:.88rem; font-style:italic; color:var(--navy); flex:1 1 260px;}
+  .ask-row .yn{display:flex; gap:1.1rem; flex-shrink:0;}
+  .ask-row .yn label{display:flex; align-items:center; gap:.35rem; font-size:.85rem; font-weight:700; color:var(--navy); cursor:pointer;}
+  .ask-row .yn input{width:17px; height:17px; accent-color:var(--teal); cursor:pointer;}
+  .ask-row.answered-no{background:#F7E9E7;}
+  .ask-row.answered-yes{background:#E7F0EC;}
 
   .type-card, .strategy-card{
     border:1px solid var(--border); border-radius:10px; padding:.9rem 1rem;
@@ -87,6 +106,7 @@
   .type-card h3, .strategy-card h3{margin:0 0 .3rem; font-size:1.02rem; font-weight:700; color:var(--navy);}
   .type-card .wording{font-size:.85rem; color:var(--muted); margin:0 0 .25rem;}
   .type-card .want{font-size:.85rem; color:var(--navy); margin:0 0 .25rem;}
+  .type-card .paradigm-preview{font-size:.8rem; color:var(--teal); margin:0 0 .25rem;}
   .type-card .caution{font-size:.8rem; color:var(--teal); margin:0; display:none;}
   .type-card.selected .caution{display:block;}
 
@@ -112,6 +132,17 @@
   }
   .mature-warning{display:none; margin-top:.7rem; font-size:.85rem; color:var(--teal); font-weight:700;}
   .strategy-card.selected.mature .mature-warning{display:block;}
+
+  .strategy-card{position:relative;}
+  .info-icon{
+    position:absolute; top:.7rem; right:.7rem; width:20px; height:20px; border-radius:50%;
+    background:var(--card); color:var(--teal); font-size:.72rem; font-weight:700; font-style:italic;
+    display:flex; align-items:center; justify-content:center; cursor:pointer; border:1px solid var(--border);
+  }
+  .info-icon:hover{background:var(--teal); color:var(--white); border-color:var(--teal);}
+  .strategy-tip{display:none; margin-top:.65rem; font-size:.8rem; color:var(--navy); background:var(--card); border-radius:8px; padding:.6rem .8rem;}
+  .strategy-tip.open{display:block;}
+  .strategy-tip .cite{display:block; margin-top:.3rem; color:var(--muted); font-style:italic;}
 
   .nav-buttons{display:flex; justify-content:space-between; margin-top:2rem;}
   button.nav-btn{
@@ -193,6 +224,20 @@
   <h2 class="section-title">Part A: The Anchor Classifier</h2>
   <p class="section-intro">Before anything else, classify what TYPE of question your topic is asking. Read your draft topic aloud and match it against the six types below.</p>
 
+  <div class="note">
+    <b>Two worked examples</b>
+    <div class="example-row">
+      <div><b>Topic:</b> Employee burnout in remote teams</div>
+      <div><b>Question:</b> &ldquo;What factors influence employee burnout in remote teams?&rdquo;</div>
+      <div><b>Type:</b> Exploratory</div>
+    </div>
+    <div class="example-row">
+      <div><b>Topic:</b> A university mentoring programme for first-generation students</div>
+      <div><b>Question:</b> &ldquo;How effective is the mentoring programme at improving retention among first-generation students?&rdquo;</div>
+      <div><b>Type:</b> Evaluative</div>
+    </div>
+  </div>
+
   <label class="field-label">Write your draft topic or question:</label>
   <textarea id="q1-topic" rows="2" placeholder="e.g. What factors influence employee burnout in remote teams?"></textarea>
 
@@ -209,8 +254,8 @@
 </section>
 
 <section class="panel" id="panel-2">
-  <h2 class="section-title">Part B: The Alignment Audit</h2>
-  <p class="section-intro">A topic survives only if every downstream decision it implies is actually workable. Check a box only if it is a genuine red flag for your topic.</p>
+  <h2 class="section-title">Part B: The Feasibility Stress-Test</h2>
+  <p class="section-intro">A topic survives only if every downstream decision it implies is actually workable. Answer YES or NO to each plain question below, a NO is a genuine red flag.</p>
 
   <div id="flag-list"></div>
 
@@ -255,6 +300,10 @@
     <div class="final-verdict" id="final-verdict">Complete Parts A&ndash;C to see your verdict.</div>
   </div>
 
+  <div class="note">
+    <b>What's next:</b> a defensible question is the start, not the finish. Once your topic clears Parts A&ndash;C, the Researcher's Decision Pattern Matrix continues with Step 2 (Paradigm), Step 3 (Instrument), Step 4 (Collection), and Step 5 (Sampling). This tool covers only what comes before those: getting to a defensible question.
+  </div>
+
   <div class="nav-buttons">
     <button class="nav-btn prev" data-goto="3">Back</button>
     <button class="nav-btn next" onclick="window.print()">Save / print this verdict</button>
@@ -269,35 +318,45 @@
 
 <script>
 const TYPES = [
-  {name:"Descriptive", wording:"How prevalent is X? What is the current state of Y?", want:"Describe frequencies, distributions, or characteristics.", caution:"Caution: you have no prior data and are exploring unknown territory. Consider Exploratory first."},
-  {name:"Exploratory", wording:"What is happening here? What factors influence X?", want:"Discover themes, generate theory, understand a poorly understood phenomenon.", caution:"Caution: you already have clear hypotheses, which signal Explanatory, not Exploratory."},
-  {name:"Explanatory / Causal", wording:"Does X cause Y? What is the effect of X on Y?", want:"Test causal relationships or theoretical predictions.", caution:"Caution: you cannot control conditions, so an experiment may not be feasible."},
-  {name:"Evaluative", wording:"How effective is programme X? Does Y achieve its goals?", want:"Judge the worth, effectiveness, or impact of a programme or intervention.", caution:"Caution: using one method only risks missing scale or depth; mixed methods are advised."},
-  {name:"Predictive", wording:"Can X predict Y? What variables forecast outcome Z?", want:"Identify variables that forecast future outcomes.", caution:"Caution: small samples (under 100) make predictive models unreliable."},
-  {name:"Comparative", wording:"How does X differ from Y? Is there a difference between Group A and B?", want:"Compare groups, time points, or cases on specific variables.", caution:"Caution: comparing subjective experiences? Add a qualitative strand to explain why."}
+  {name:"Descriptive", wording:"How prevalent is X? What is the current state of Y?", want:"Describe frequencies, distributions, or characteristics.", paradigm:"Quantitative (primary)", caution:"Caution: you have no prior data and are exploring unknown territory. Consider Exploratory first."},
+  {name:"Exploratory", wording:"What is happening here? What factors influence X?", want:"Discover themes, generate theory, understand a poorly understood phenomenon.", paradigm:"Qualitative (primary)", caution:"Caution: you already have clear hypotheses, which signal Explanatory, not Exploratory."},
+  {name:"Explanatory / Causal", wording:"Does X cause Y? What is the effect of X on Y?", want:"Test causal relationships or theoretical predictions.", paradigm:"Quantitative (experimental or quasi-experimental)", caution:"Caution: you cannot control conditions, so an experiment may not be feasible."},
+  {name:"Evaluative", wording:"How effective is programme X? Does Y achieve its goals?", want:"Judge the worth, effectiveness, or impact of a programme or intervention.", paradigm:"Mixed Methods (convergent or sequential)", caution:"Caution: using one method only risks missing scale or depth; mixed methods are advised."},
+  {name:"Predictive", wording:"Can X predict Y? What variables forecast outcome Z?", want:"Identify variables that forecast future outcomes.", paradigm:"Quantitative (regression, SEM, ML)", caution:"Caution: small samples (under 100) make predictive models unreliable."},
+  {name:"Comparative", wording:"How does X differ from Y? Is there a difference between Group A and B?", want:"Compare groups, time points, or cases on specific variables.", paradigm:"Quantitative or Mixed", caution:"Caution: comparing subjective experiences? Add a qualitative strand to explain why."}
 ];
 
 const FLAGS = [
-  {name:"Research question type", detail:"Spans multiple types with no clear primary; narrow it down first."},
-  {name:"Likely paradigm", detail:"Chosen paradigm (qualitative / quantitative / mixed) doesn't match the question type identified in Part A."},
-  {name:"Data / population access", detail:"You do not yet have realistic access to participants, records, or a sampling frame. Verify access before committing, not after."},
-  {name:"Timeframe fit", detail:"The scope requires more time than your programme allows (e.g. longitudinal design in a 1-year Master's)."},
-  {name:"Supervisor / departmental fit", detail:"No one available can adequately supervise the chosen paradigm or method."},
-  {name:"Existing instruments available", detail:"No validated instrument exists and there is no time budgeted to develop and pilot one."},
-  {name:"Ethical sensitivity", detail:"Topic involves vulnerable populations or sensitive data with no ethics pathway identified yet."},
-  {name:"Realistic sample size", detail:"Target n is inconsistent with the timeframe, access, or paradigm."},
-  {name:"Interest (sustained motivation)", detail:"You do not expect this topic to sustain your interest for the full project duration (typically 2+ years for a thesis or dissertation)."},
-  {name:"Disciplinary fit", detail:"The topic sits outside your discipline's core scope with no clear interdisciplinary justification, or your programme cannot formally support it."},
-  {name:"Topic saturation", detail:"The topic is heavily over-researched with no distinct angle or gap identified; risks redundant findings."},
-  {name:"Competitive crowding", detail:"The topic sits in a highly competitive, fast-moving field where establishing a distinct contribution as an early-career researcher is unrealistic."}
+  {name:"Research question type", detail:"Spans multiple types with no clear primary; narrow it down first.", plain:"Can I state my question as one type, not three?"},
+  {name:"Likely paradigm", detail:"Chosen paradigm (qualitative / quantitative / mixed) doesn't match the question type identified in Part A.", plain:"Does my method actually match the question I just picked?"},
+  {name:"Data / population access", detail:"You do not yet have realistic access to participants, records, or a sampling frame. Verify access before committing, not after.", plain:"Do I already have confirmed access to my participants, records, or data source?"},
+  {name:"Timeframe fit", detail:"The scope requires more time than your programme allows (e.g. longitudinal design in a 1-year Master's).", plain:"Can this realistically be done in the time my programme gives me?"},
+  {name:"Supervisor / departmental fit", detail:"No one available can adequately supervise the chosen paradigm or method.", plain:"Is there someone in my department who can actually guide this?"},
+  {name:"Existing instruments available", detail:"No validated instrument exists and there is no time budgeted to develop and pilot one.", plain:"Does a validated instrument already exist that I can use?"},
+  {name:"Ethical sensitivity", detail:"Topic involves vulnerable populations or sensitive data with no ethics pathway identified yet.", plain:"Do I have a clear ethics-approval pathway identified for this topic?"},
+  {name:"Realistic sample size", detail:"Target n is inconsistent with the timeframe, access, or paradigm.", plain:"Is my target number of participants actually reachable given my access and timeline?"},
+  {name:"Interest (sustained motivation)", detail:"You do not expect this topic to sustain your interest for the full project duration (typically 2+ years for a thesis or dissertation).", plain:"Will I still care about this topic two years from now?"},
+  {name:"Disciplinary fit", detail:"The topic sits outside your discipline's core scope with no clear interdisciplinary justification, or your programme cannot formally support it.", plain:"Does this topic clearly fit within my discipline's core scope?"},
+  {name:"Topic saturation", detail:"The topic is heavily over-researched with no distinct angle or gap identified; risks redundant findings.", plain:"Is there a clear gap or distinct angle here that hasn't already been covered?"},
+  {name:"Competitive crowding", detail:"The topic sits in a highly competitive, fast-moving field where establishing a distinct contribution as an early-career researcher is unrealistic.", plain:"Can I realistically establish a distinct contribution in this field as an early-career researcher?"}
 ];
 
 const STRATEGIES = [
-  {name:"Mature", desc:"Studying topics with a large body of prior scholarship.", mature:true},
-  {name:"Popular", desc:"Working within currently high-attention topics."},
-  {name:"Diverse", desc:"Studying a wide range of different topics in a short period."},
-  {name:"Emerging", desc:"Studying recently introduced topics."},
-  {name:"Combinatorial", desc:"Incorporating novel topic combinations in the same project."}
+  {name:"Mature", desc:"Studying topics with a large body of prior scholarship.", mature:true,
+    tip:"Staying within topics that already have large bodies of prior scholarship. Correlated with poorer research performance across measures of productivity and citations.",
+    cite:"Huang et al. (2022), as cited in Xiang, Romero & Teplitskiy (2025)"},
+  {name:"Popular", desc:"Working within currently high-attention topics.",
+    tip:"One of Huang et al.'s five topic-choice categories; the source text names it but does not give it the same parenthetical definition it gives Diverse, Emerging, and Combinatorial. It denotes working within topics that already attract significant research attention.",
+    cite:"Huang et al. (2022), as cited in Xiang, Romero & Teplitskiy (2025)"},
+  {name:"Diverse", desc:"Studying a wide range of different topics in a short period.",
+    tip:"Later-career scholars are more likely than early-career scholars to pursue this strategy.",
+    cite:"Huang et al. (2022), as cited in Xiang, Romero & Teplitskiy (2025)"},
+  {name:"Emerging", desc:"Studying recently introduced topics.",
+    tip:"Early-career scholars are more likely than later-career scholars to pursue this strategy.",
+    cite:"Huang et al. (2022), as cited in Xiang, Romero & Teplitskiy (2025)"},
+  {name:"Combinatorial", desc:"Incorporating novel topic combinations in the same project.",
+    tip:"Early-career scholars are more likely than later-career scholars to pursue this strategy.",
+    cite:"Huang et al. (2022), as cited in Xiang, Romero & Teplitskiy (2025)"}
 ];
 
 let state = { type:null, flags:new Set(), strategy:null };
@@ -309,6 +368,7 @@ function buildTypeCards(){
       <h3>${t.name}</h3>
       <p class="wording">${t.wording}</p>
       <p class="want"><b>You want to:</b> ${t.want}</p>
+      <p class="paradigm-preview"><b>Paradigm:</b> ${t.paradigm}</p>
       <p class="caution">${t.caution}</p>
     </div>`).join('');
   el.querySelectorAll('.type-card').forEach(card=>{
@@ -324,14 +384,33 @@ function buildTypeCards(){
 function buildFlagList(){
   const el = document.getElementById('flag-list');
   el.innerHTML = FLAGS.map((f,i)=>`
-    <div class="check-row">
-      <input type="checkbox" id="flag-${i}" data-idx="${i}">
-      <label for="flag-${i}" class="txt"><b>${f.name}</b>${f.detail}</label>
+    <div class="dim-row">
+      <div class="dim-name">${f.name}</div>
+      <div class="dim-detail">${f.detail}</div>
+      <div class="ask-row" id="ask-row-${i}">
+        <span class="ask-q">Ask yourself: &ldquo;${f.plain}&rdquo;</span>
+        <span class="yn">
+          <label><input type="checkbox" class="yn-yes" data-idx="${i}"> YES</label>
+          <label><input type="checkbox" class="yn-no" data-idx="${i}"> NO</label>
+        </span>
+      </div>
     </div>`).join('');
-  el.querySelectorAll('input[type=checkbox]').forEach(cb=>{
+
+  el.querySelectorAll('.yn-yes, .yn-no').forEach(cb=>{
     cb.addEventListener('change', ()=>{
       const idx = cb.dataset.idx;
-      if(cb.checked) state.flags.add(idx); else state.flags.delete(idx);
+      const yesBox = el.querySelector(`.yn-yes[data-idx="${idx}"]`);
+      const noBox = el.querySelector(`.yn-no[data-idx="${idx}"]`);
+      const row = document.getElementById(`ask-row-${idx}`);
+      if(cb.classList.contains('yn-yes') && cb.checked) noBox.checked = false;
+      if(cb.classList.contains('yn-no') && cb.checked) yesBox.checked = false;
+
+      if(noBox.checked) state.flags.add(idx); else state.flags.delete(idx);
+
+      row.classList.remove('answered-yes','answered-no');
+      if(yesBox.checked) row.classList.add('answered-yes');
+      if(noBox.checked) row.classList.add('answered-no');
+
       updateVerdictB();
       updateSummary();
     });
@@ -342,9 +421,11 @@ function buildStrategyCards(){
   const el = document.getElementById('strategy-cards');
   el.innerHTML = STRATEGIES.map((s,i)=>`
     <div class="strategy-card ${s.mature?'mature':''}" data-idx="${i}">
+      <span class="info-icon" data-tip-idx="${i}" title="More detail">i</span>
       <h3>${s.name}</h3>
       <p class="wording">${s.desc}</p>
       <p class="mature-warning">If Mature, ask whether you have a specific reason (such as filling a genuine remaining gap) rather than simply defaulting to what is most familiar.</p>
+      <div class="strategy-tip" id="strategy-tip-${i}">${s.tip}<span class="cite">${s.cite}</span></div>
     </div>`).join('');
   el.querySelectorAll('.strategy-card').forEach(card=>{
     card.addEventListener('click', ()=>{
@@ -352,6 +433,13 @@ function buildStrategyCards(){
       card.classList.add('selected');
       state.strategy = STRATEGIES[card.dataset.idx].name;
       updateSummary();
+    });
+  });
+  el.querySelectorAll('.info-icon').forEach(icon=>{
+    icon.addEventListener('click', (e)=>{
+      e.stopPropagation();
+      const tip = document.getElementById(`strategy-tip-${icon.dataset.tipIdx}`);
+      tip.classList.toggle('open');
     });
   });
 }
